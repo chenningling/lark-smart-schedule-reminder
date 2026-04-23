@@ -184,4 +184,4 @@ Agent 会按流程：
 
 ## License
 
-请根据你的开源计划补充许可证文件，例如 `MIT`、`Apache-2.0` 或其他许可证。
+This project is licensed under the [MIT License](LICENSE).
