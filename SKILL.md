@@ -43,7 +43,7 @@ metadata:
 
 - 会议标题或内容
 - 开始时间和结束时间，或候选时间范围
-- 参会人，使用 `ou_` 用户 ID；群组使用 `oc_`
+- 参会对象：用户使用 `ou_` 用户 ID；整个群组使用 `oc_` 群 ID；可混合传入
 - 会议时长，缺省可按上下文推断，推断失败默认 30 分钟
 - 是否需要会议室、地点、会议链接、重复规则
 - 会前提醒时间，缺省建议为会前 30 分钟
@@ -62,13 +62,13 @@ lark-cli calendar +freebusy \
   --user-id "<ou_xxx>"
 ```
 
-多人会议需要分别查询核心参会人的忙闲。若用户给的是模糊时间或时间范围，使用 `lark-calendar +suggestion` 推荐时间块：
+多人会议需要分别查询核心参会人的忙闲。若参会对象包含整个群组，默认不展开群成员逐个查询忙闲；如用户要求精确查询，先确认核心成员或展开范围。若用户给的是模糊时间或时间范围，使用 `lark-calendar +suggestion` 推荐时间块：
 
 ```bash
 lark-cli calendar +suggestion \
   --start "<range_start_iso>" \
   --end "<range_end_iso>" \
-  --attendee-ids "ou_xxx,ou_yyy" \
+  --attendee-ids "ou_xxx,oc_xxx" \
   --duration-minutes 30 \
   --format json
 ```
@@ -97,10 +97,10 @@ lark-cli calendar +create \
   --start "<start_iso>" \
   --end "<end_iso>" \
   --description "<agenda_or_context>" \
-  --attendee-ids "ou_xxx,ou_yyy"
+  --attendee-ids "ou_xxx,oc_xxx"
 ```
 
-需要会议室时，将选中的会议室 `omm_` ID 一并加入 `--attendee-ids`。重复日程使用 `--rrule`，且不要使用 `COUNT`，需要按日期转换为 `UNTIL`。
+需要会议室时，将选中的会议室 `omm_` ID 一并加入 `--attendee-ids`。如果用户指定整个群作为参会对象，将群 `oc_` ID 加入 `--attendee-ids`。重复日程使用 `--rrule`，且不要使用 `COUNT`，需要按日期转换为 `UNTIL`。
 
 ### 5. 发送邀请通知
 
@@ -113,7 +113,7 @@ lark-cli im +messages-send \
   --as user
 ```
 
-如果用户指定群聊，改用 `--chat-id "oc_xxx"`。需要精确保留换行时优先使用 `--text`。
+如果用户指定群聊或会议参会对象是整个群，改用 `--chat-id "oc_xxx"` 向群发送通知。需要精确保留换行时优先使用 `--text`。
 
 ### 6. 创建会前提醒任务
 

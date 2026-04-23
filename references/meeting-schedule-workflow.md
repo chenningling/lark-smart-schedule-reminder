@@ -27,7 +27,7 @@
 ```text
 标题：
 内容/议程：
-参会人：
+参会人或参会群组：
 候选时间或明确时间：
 时长：
 地点/会议室：
@@ -36,6 +36,8 @@
 ```
 
 如果人员姓名未解析为 `ou_`，先使用已有通讯录能力或让用户确认唯一人选。不要把未确认的人名直接写入 `--attendee-ids`。
+
+如果用户指定的是整个群组，先解析为群 `oc_` ID。群名搜索结果不唯一时，必须让用户确认具体群组。整个群组可以直接作为日程参会对象加入 `--attendee-ids`，不需要展开成每个群成员。
 
 ## 2. 时间处理
 
@@ -78,12 +80,12 @@ lark-cli calendar +freebusy --start "<start_iso>" --end "<end_iso>" --user-id "<
 lark-cli calendar +suggestion \
   --start "<range_start_iso>" \
   --end "<range_end_iso>" \
-  --attendee-ids "<ou_ids_comma_joined>" \
+  --attendee-ids "<ou_or_oc_ids_comma_joined>" \
   --duration-minutes <minutes> \
   --format json
 ```
 
-若参会人超过 5 人，优先查询当前用户和少数核心人员；群组参会人不用展开群成员逐个查询。
+若参会人超过 5 人，优先查询当前用户和少数核心人员；群组参会人不用展开群成员逐个查询。若用户明确要求“查询群内所有人的忙闲”，先说明可能耗时并确认是否展开。
 
 ## 4. 冲突反馈
 
@@ -120,6 +122,7 @@ lark-cli calendar +create \
 
 - `summary` 不要包含时间、地点和人物。
 - `description` 可以包含议程、背景、准备事项、相关链接。
+- 整个群组作为参会对象时，将群 `oc_` ID 写入 `attendee-ids`。
 - 如果有会议室，会议室 `omm_` ID 加入 `attendee-ids`。
 - 创建失败时，不继续发送消息或创建提醒任务；先向用户说明失败原因。
 
@@ -155,6 +158,8 @@ lark-cli im +messages-send \
   --as user
 ```
 
+如果会议参会对象是整个群，默认优先向该群发送通知，而不是给群成员逐个私聊。
+
 ## 7. 创建会前提醒任务
 
 提醒任务应包含会议标题、时间、参会人、准备事项和日程链接。截止时间建议设置为会议开始前 30 分钟，或用户指定的提醒时间。
@@ -183,7 +188,7 @@ lark-cli task +reminder --task-id "<task_guid>" --set "30m"
 会议已安排：
 标题：
 时间：
-参会人：
+参会人或参会群组：
 日程链接：
 
 通知：
